@@ -398,6 +398,20 @@ inline bool GetBool(std::string_view key) {
 // platform is configured; Other, one no identity uses.
 enum class SpoofedOS { None, Windows, MacOS, Linux, Other };
 
+// The OS this build runs on. An identity presenting it needs no OS spoof: the
+// host's own answer is the one stock gives on this machine.
+constexpr SpoofedOS HostOS() {
+#if defined(XP_WIN)
+  return SpoofedOS::Windows;
+#elif defined(XP_MACOSX)
+  return SpoofedOS::MacOS;
+#elif defined(MOZ_WIDGET_GTK)
+  return SpoofedOS::Linux;
+#else
+  return SpoofedOS::Other;
+#endif
+}
+
 // Narrow or UTF-16: a context's navigator.platform is stored as UTF-16, and
 // the getters that ask for its OS are page-callable, so it is matched without
 // a conversion.
@@ -469,6 +483,28 @@ inline std::optional<std::pair<uint16_t, uint16_t>> SpoofedEphemeralPorts(
   }
 }
 
+// The native line break of the OS an identity presents: "\r\n" on Windows,
+// "\n" on macOS and Linux, and, without an identity, the build's own. A page
+// observes it in a Blob's {endings: "native"} size and in the plain-text
+// serializer's line separators, so it is answered from the presented OS, never
+// the build's -- a Windows identity on a Linux host must report CRLF, as a real
+// Windows Firefox would.
+inline bool NativeLineBreakIsCRLF(SpoofedOS aOS = GetSpoofedOS()) {
+  switch (aOS) {
+    case SpoofedOS::Windows:
+      return true;
+    case SpoofedOS::MacOS:
+    case SpoofedOS::Linux:
+      return false;
+    default:
+#ifdef XP_WIN
+      return true;
+#else
+      return false;
+#endif
+  }
+}
+
 inline std::optional<std::array<uint32_t, 4>> GetRect(std::string_view left,
                                                      std::string_view top,
                                                      std::string_view width,
@@ -491,6 +527,54 @@ inline std::optional<std::array<uint32_t, 4>> GetRect(std::string_view left,
                  [](const auto& value) { return value.value(); });
 
   return result;
+}
+
+// The screen the identity claims, for a widget layer that has only that one
+// screen (headless, the launcher's virtual display): its rect at the origin
+// and its available rect inside it, in device pixels at aScale.
+// screen.availLeft/availTop are desktop coordinates, so on a second monitor
+// the available rect starts at x 1920. Moving it by the screen's own offset
+// (whatever of it runs past the screen) keeps it inside the screen: otherwise
+// Firefox keeps popups in the 640 px left of a 2560 px screen at x 1920, and
+// a date picker opens far from its input.
+struct ClaimedScreen {
+  std::array<int32_t, 4> rect;
+  std::array<int32_t, 4> avail;
+};
+
+// A panel's length in device pixels from its rounded CSS length: panels come in
+// multiples of 8, so 1382 at 2.5 is 3456 px (1382.4 CSS px, which stock keeps
+// for device-width), not 3455.
+inline int32_t PanelPixels(int64_t aCss, double aScale) {
+  const auto nearest = static_cast<int32_t>(std::lround(aCss * aScale));
+  for (int32_t px = nearest - 8; px <= nearest + 8; ++px) {
+    if (px > 0 && px % 8 == 0 && std::lround(px / aScale) == aCss) return px;
+  }
+  return nearest;
+}
+
+inline std::optional<ClaimedScreen> GetClaimedScreen(double aScale) {
+  auto width = GetUint32("screen.width");
+  auto height = GetUint32("screen.height");
+  if (!width || !*width || !height || !*height) return std::nullopt;
+  std::array<int64_t, 4> avail = {0, 0, *width, *height};
+  if (auto rect = GetRect("screen.availLeft", "screen.availTop",
+                          "screen.availWidth", "screen.availHeight")) {
+    avail = {(*rect)[0], (*rect)[1], (*rect)[2], (*rect)[3]};
+    avail[0] -= std::max<int64_t>(0, avail[0] + avail[2] - *width);
+    avail[1] -= std::max<int64_t>(0, avail[1] + avail[3] - *height);
+  }
+  auto px = [aScale](int64_t v) {
+    return static_cast<int32_t>(std::lround(v * aScale));
+  };
+  const int32_t panelWidth = PanelPixels(*width, aScale);
+  const int32_t panelHeight = PanelPixels(*height, aScale);
+  // An available rect as wide or tall as the screen is so in device pixels too.
+  return ClaimedScreen{
+      {0, 0, panelWidth, panelHeight},
+      {px(avail[0]), px(avail[1]),
+       avail[2] == *width ? panelWidth : px(avail[2]),
+       avail[3] == *height ? panelHeight : px(avail[3])}};
 }
 
 // Helpers for WebGL
@@ -602,7 +686,7 @@ MSpeechdVoices() {
   return grid ? ExpandSpeechdGrid(*grid) : std::nullopt;
 }
 
-// True while Camoufox owns the voice list, whatever its form: an empty or
+// True while Camoucat owns the voice list, whatever its form: an empty or
 // unusable list must mean "no voices", never "all of the host's".
 inline bool SpoofsVoices() {
   return GetBool("voices:blockIfNotDefined") || Find("voices") ||

@@ -11,7 +11,7 @@ compile.
 ## camoucfg (MaskConfig)
 
 `additions/camoucfg/MaskConfig.hpp` reads the spoofing config (`CAMOU_CONFIG` /
-`camoufox.cfg`) through `MaskConfig::GetBool()`, `GetString()`, `GetUint32()`
+`camoucat.cfg`) through `MaskConfig::GetBool()`, `GetString()`, `GetUint32()`
 and friends. `GetBool()` is false for an unset key; `GetOptionalBool()` is for
 the rare caller that must tell unset from false. `SpoofedOSFor()` is the one
 reading of a `navigator.platform` as an OS. `GetSpoofedOS()` is the launch's,
@@ -38,9 +38,11 @@ be listed there.
 | `font-system-fonts-css2.patch` | `navigator.platform`, `window.devicePixelRatio` |
 | `force-default-pointer.patch` | `navigator.maxTouchPoints` |
 | `geolocation-spoofing.patch` | `geolocation:*` |
+| `headless-claimed-screen.patch` | `screen.width`, `screen.height`, `screen.avail*` (headless reports the claimed screen, not a fixed 1366x768) |
 | `locale-spoofing.patch` | `locale:*`, `navigator.language` |
 | `media-codec-spoofing.patch` | `media:spoof_codecs` (bypasses `PDMFactory::Supports()` in `MP4Decoder`/`MatroskaDecoder` so `canPlayType()`/`isTypeSupported()` don't leak system codec libraries, and answers `decodingInfo()` to match) |
 | `media-device-spoofing.patch` | `mediaDevices:*` |
+| `native-line-break.patch` | the launch OS via `GetSpoofedOS()` (no config key) |
 | `navigator-spoofing.patch` | `navigator.*` |
 | `network-patches.patch` | `headers.*`, `navigator.userAgent` |
 | `no-css-animations.patch` | `instantAnimations` |
@@ -49,9 +51,13 @@ be listed there.
 | `timezone-spoofing.patch` | `timezone` |
 | `touchscreen-fingerprint-spoofing.patch` | `navigator.maxTouchPoints` |
 | `virtual-display-claimed-screen.patch` | `screen.width`, `screen.height`, `screen.avail*` (the X screen reports the claimed screen when it is smaller) |
+| `pointer-lock-unadjusted.patch` | `navigator.platform` (the document's context's, through `NavigatorManager::GetSpoofedOS()`) |
 | `voice-spoofing.patch` | `voices`, `voices:speechd`, `voices:blockIfNotDefined` |
+| `webauthn-client-capabilities.patch` | the presenting context's OS via `NavigatorManager::GetSpoofedOS()` (no config key) |
+| `webauthn-uvpaa-macos.patch` | `navigator.platform` (the window's context's, through `NavigatorManager::GetSpoofedOS()`) |
 | `webgl-spoofing.patch` | `webGl:*`, `webGl2:*` |
 | `webrtc-ip-spoofing.patch` | `webrtc:ipv4`, `webrtc:ipv6`, `navigator.platform` |
+| `window-frame-headless.patch` | `navigator.platform` (through `GetSpoofedOS()`), `window.devicePixelRatio` |
 | `windows-keyboard.patch` | `input:windowsKeyboard` (launch-wide: the shortcut tables and GTK's key handling are process-level) |
 | `zz-stock-cost-parity.patch` | `navigator.hardwareConcurrency`, `navigator.maxTouchPoints`, `screen.*` (re-orders the getters above so stock's work runs first) |
 
@@ -70,9 +76,12 @@ already set up, and do not add the include or `LOCAL_INCLUDES` themselves:
 | `touchscreen-fingerprint-spoofing.patch` | `navigator-spoofing.patch` for `MaskConfig.hpp` in `dom/base/Navigator.cpp` |
 | `font-list-spoofing.patch` | `anti-font-fingerprinting.patch` for `gfxFontGroup::mUserContextId` |
 | `timezone-spoofing.patch`, `webrtc-ip-spoofing.patch` | `audio-fingerprint-manager.patch` for `RoverfoxStorageManager.h` in `dom/base/nsGlobalWindowInner.cpp` |
-| `font-system-fonts-css2.patch`, `system-ui-font-spoofing.patch`, `webrtc-ip-spoofing.patch`, `zz-stock-cost-parity.patch` | `navigator-spoofing.patch` for `NavigatorManager::GetSpoofedOS()` |
+| `timezone-spoofing.patch` | `cross-process-storage.patch` for `RoverfoxStorageManager::UserContextId(const nsINode*)` in `dom/base/Document.cpp` and `dom/xslt/xslt/txEXSLTFunctions.cpp` |
+| `font-system-fonts-css2.patch`, `system-ui-font-spoofing.patch`, `webauthn-client-capabilities.patch`, `webrtc-ip-spoofing.patch`, `zz-stock-cost-parity.patch` | `navigator-spoofing.patch` for `NavigatorManager::GetSpoofedOS()` |
 | `per-context-http-user-agent.patch` | `navigator-spoofing.patch` for `NavigatorManager::GetUserAgent()` (exported as `mozilla/dom/NavigatorManager.h`); `cross-process-storage.patch` for reading the context's value in the parent and worker processes |
 | `virtual-display-claimed-screen.patch` | `windows-keyboard.patch` for `/camoucfg` in `widget/gtk/moz.build` |
+| `window-frame-headless.patch` | `headless-claimed-screen.patch` for `/camoucfg` in `widget/headless/moz.build` |
+| `webauthn-uvpaa-macos.patch` | `webauthn-client-capabilities.patch` for `/camoucfg` in `dom/webauthn/moz.build` |
 | `windows-keyboard.patch` | `touchscreen-fingerprint-spoofing.patch` for `/camoucfg` in `dom/events/moz.build` |
 | `zz-stock-cost-parity.patch` | `cross-process-storage.patch` for `RoverfoxStorageManager::Generation()`; `screen-spoofing.patch` for `ScreenDimensionManager` in `dom/base/nsScreen.cpp` |
 
@@ -146,9 +155,23 @@ These patches carry upstream Firefox changes that `browser/upstream.sh`'s
 version does not have yet. Drop each one when the Firefox it moves to ships
 the change.
 
-None at present. Firefox 159 ships the startup import of the bundled OneCRL
-list ([Bug 2084311](https://bugzilla.mozilla.org/show_bug.cgi?id=2084311)),
-which `remote-security-settings.patch` carried for 158.0.1.
+- `windows-import-lib-dist-subdir.patch`: [Bug 2062341](https://bugzilla.mozilla.org/show_bug.cgi?id=2062341),
+  in Firefox 160. `browser/app/installation_dir_layout/` builds two DLLs
+  named InstallationDirLayout, `single/` and `versioned/` (the latter under
+  `DIST_SUBDIR`), and 159 installs both import libraries to
+  `dist/lib/InstallationDirLayout.lib`. A Windows build cross-compiled from
+  Linux installs with `nsinstall -R`, which unlinks and symlinks; when the two
+  directories build in parallel one of them finds the other's link and fails
+  with "cannot make symbolic link ...: File exists" (the v159.0-beta.44
+  Windows x86_64 build, release run 46591040940). The fix puts each import
+  library under `dist/lib/` plus its `DIST_SUBDIR`, as the DLL already is.
+  Nothing links against InstallationDirLayout.lib (the DLL is loaded with
+  `LoadLibraryExW`). The patch touches only the build backend, so it changes
+  nothing in the browser that ships.
+
+Firefox 159 ships the startup import of the bundled OneCRL list
+([Bug 2084311](https://bugzilla.mozilla.org/show_bug.cgi?id=2084311)), which
+`remote-security-settings.patch` carried for 158.0.1.
 
 ## Playwright
 

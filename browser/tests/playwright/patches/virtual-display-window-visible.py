@@ -15,7 +15,7 @@ FULLY_OBSCURED, nsWindow::OnVisibilityNotifyEvent marks the toplevel occluded,
 and MediaDevices::MaybeResumeDeviceExposure holds device exposure for an
 inactive browsing context. Nothing else a page reads changed (visibilityState,
 focus/blur, hasFocus, rAF cadence, IntersectionObserver, timers, :focus-visible
-all equal on and off the root -- Camoufox's own focus handling hides the
+all equal on and off the root -- Camoucat's own focus handling hides the
 second gate from them). The root stays 1x1 (tribal rule
 virtual-display-default-1x1x24, throughput); virtual-display-off-root-not-occluded.patch
 stops a window outside the root counting as occluded. The patch also focuses a
@@ -45,8 +45,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helpers import resolve_binary  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(ROOT / "python" / "src"))
 
 PAGE = b"""<!doctype html><meta charset=utf-8><body><script>
 setTimeout(() => {
@@ -60,7 +58,8 @@ setTimeout(() => {
 
 
 def main() -> int:
-    from camoufox.virtdisplay import VirtualDisplay
+    from camoucore.camoucat.product import PRODUCT
+    from camoucore.virtdisplay import VirtualDisplay
 
     got, done = {}, threading.Event()
 
@@ -83,7 +82,7 @@ def main() -> int:
     srv = socketserver.TCPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     profile = tempfile.mkdtemp(prefix="vd-visible-")
-    vd = VirtualDisplay()
+    vd = VirtualDisplay(PRODUCT)
     try:
         env = {k: v for k, v in os.environ.items() if k not in ("WAYLAND_DISPLAY", "WAYLAND_SOCKET")}
         env["DISPLAY"] = vd.get()

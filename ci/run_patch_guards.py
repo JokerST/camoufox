@@ -17,8 +17,8 @@ Every guard belongs to exactly one group (ci/tests checks this), so a new one
 cannot be left out of CI.
 
 Run:
-    python3 -m ci.run_patch_guards --binary /path/to/camoufox-bin
-    python3 -m ci.run_patch_guards --binary /path/to/camoufox-bin --group automation
+    python3 -m ci.run_patch_guards --binary /path/to/camoucat-bin
+    python3 -m ci.run_patch_guards --binary /path/to/camoucat-bin --group automation
 """
 
 from __future__ import annotations
@@ -41,16 +41,20 @@ GROUPS: Dict[str, Tuple[str, ...]] = {
         "audio-matches-stock",
         "baseline-protections",
         "context-app-version",
+        "context-font-local-routes",
         "context-http-user-agent",
         "context-lists-across-processes",
         "context-os-system-font",
         "cpu-vendor-estimates",
         "detached-window-stock-values",
         "display-scale-resolution",
+        "emoji-fallback-font-faces",
         "fingerprint-setter-seal",
+        "headless-claimed-screen",
         "ipv4-only-network",
         "locale-explicit-names",
         "media-devices-coherence",
+        "native-line-break",
         "navigation-preconnect-proxied",
         "offscreen-webgl2-follows-canvas",
         "spoofed-voice-speaks",
@@ -58,11 +62,13 @@ GROUPS: Dict[str, Tuple[str, ...]] = {
         "startup-size-frame-extents",
         "system-font-alias-stall",
         "system-ui-font-spoofing",
+        "timezone-local-time",
         "timezone-stable",
         "touchscreen-digitizer",
         "webgl-live-state",
         "webgl-renderer-pair",
         "webgl-spoofed-limit-cost",
+        "webauthn-client-capabilities",
         "webrtc-context-ip",
         "webrtc-port-range",
         "webrtc-proxy-local-network",
@@ -71,6 +77,7 @@ GROUPS: Dict[str, Tuple[str, ...]] = {
         "worker-config-reads",
     ),
     "automation": (
+        "about-pages-load",
         "addons-install-once",
         "closed-page-released",
         "context-process-isolation",
@@ -87,24 +94,33 @@ GROUPS: Dict[str, Tuple[str, ...]] = {
         "main-world-init-script",
         "mouse-boundary-sweep",
         "near-edge-mouse-deadlock",
+        "new-page-context-close",
         "noop-mousemove-deadlock",
         "occluded-window-active",
         "pointer-lock-offscreen",
+        "screencast-follows-scroll",
         "screenshot-canvas-release",
         "socks5-proxy-auth",
         "tab-switch-budget",
         "trusted-events",
         "ubo-lists-frozen",
+        "ubo-seeded-start",
         "visible-automation-cues",
         "webdriver-bidi-tabs",
+        "worker-promise-attach",
     ),
     "parity": (
         "bare-launch-host-fonts",
+        "browser-ui-branding",
         "certificate-revocations",
         "contentaccessible-parity",
+        "context-proxy-browser-traffic",
         "css-device-size-fractional",
+        "driven-bfcache",
         "driven-click-count",
+        "driven-cross-site-frames",
         "driven-drag-gtk",
+        "driven-empty-error",
         "driven-evaluate-globals",
         "driven-fill-paste",
         "driven-global-order",
@@ -119,12 +135,16 @@ GROUPS: Dict[str, Tuple[str, ...]] = {
         "firefox-version-pin",
         "getter-cost-parity",
         "gfx-probes-packaged",
+        "gnome-window-frame-headless",
+        "headless-gpu-webrender",
         "headless-software-webgl",
+        "home-directory-hidden",
         "juggler-initial-blank-context",
         "juggler-input-gate",
         "nimbus-without-normandy",
         "no-background-traffic",
         "playwright-window-size",
+        "pointer-lock-unadjusted",
         "popup-blocker-parity",
         "popup-covered-click",
         "popup-window-size",
@@ -138,9 +158,11 @@ GROUPS: Dict[str, Tuple[str, ...]] = {
         "tracking-protection-lists",
         "viewport-no-rdm",
         "virtual-display-window-visible",
+        "webauthn-uvpaa-macos",
         "windows-crt-math",
         "windows-exe-manifest",
         "windows-keyboard",
+        "windows-window-frame-headless",
     ),
 }
 
@@ -198,12 +220,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     env = {
-        "CAMOUFOX_EXECUTABLE_PATH": str(binary),
-        # The guards drive the browser through the Python package, which resolves
-        # the binary from this variable rather than a packaged install.
-        "PYTHONPATH": os.pathsep.join(
-            filter(None, [str(REPO_ROOT / "python" / "src"), os.environ.get("PYTHONPATH", "")])
-        ),
+        # The guards drive the browser through the installed camoucat driver,
+        # which resolves the binary from this variable rather than a packaged install.
+        "CAMOUCAT_EXECUTABLE_PATH": str(binary),
     }
 
     selected = [

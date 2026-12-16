@@ -1,14 +1,18 @@
 # Local builds
+/browser/camoucat-*
 /browser/camoufox-*
 /browser/firefox-*
 /browser/mozilla-unified
 dist/
 bin/
+# The release wrapper's packages (python -m build / npm pack at the root)
+/python-dist/
+/npm-dist/
+/camoucat-*.tgz
+*.egg-info/
 
 
 # Internal testing
-python/test*
-!python/tests/
 /browser/bundle/fonts/extra
 
 # The font bundle is a release asset, not repo content: ~2.1 GB extracted,
@@ -21,13 +25,12 @@ python/test*
 /browser/bundle/fonts-bundle-*.tar.xz
 /browser/bundle/*.tar.xz.part
 /browser/bundle/langpacks/
-python/*.png
 browser/scripts/*.png
 browser/scripts/test*
 .vscode
 .idea
 /browser/tests/playwright/*.disabled
-camoufox-*.*.*/
+camoucat-*.*.*/
 
 # Old data
 _old/
@@ -61,13 +64,13 @@ closedsrc
 
 # Build outputs
 *.so
-/browser/camoufox
+/browser/camoucat
 /browser/omni.ja
 /browser/precomplete
 /browser/dependentlibs.list
 /browser/application.ini
 /browser/platform.ini
-/browser/camoufox.cfg
+/browser/camoucat.cfg
 /browser/properties.json
 /browser/removed-files
 /browser/nul

@@ -105,7 +105,7 @@ themselves: a late renderer ack, and a drag whose page answers late.
 A driven page stays focused and active, deliberately not stock. Upstream
 Playwright's Juggler set `docShell.overrideHasFocus` and `forceActiveState` on
 every top-level document so parallel pages behave as if each is in front;
-Camoufox keeps that for the product (`content/main.js`). Stock gives a page
+Camoucat keeps that for the product (`content/main.js`). Stock gives a page
 behind another window `hasFocus()` false, a window `blur`, and a hidden,
 throttled state behind a foreground tab. The difference is page-visible
 (`ci/tribal-rules.yml`, `driven-pages-stay-focused`).
@@ -132,6 +132,14 @@ one `pointermove`/`mousemove` that carries the queued moves in
 arrives. Juggler's moves used to skip that queue, so each one reached the page
 by itself: one `pointermove` per move, a coalesced list of length 1, and as
 many `pointermove`s as `pointerrawupdate`s.
+
+`juggler-input-hit-test.patch` sends the events through the compositor, as the
+widget sends a real one. Its hit test marks each event with the process of the
+frame under the pointer, which a cross-site iframe has of its own. Before it,
+every event went to the page's process, where the iframe element took the
+clicks meant for what is in the frame. The compositor keeps an event it uses
+itself (dragging a scrollbar); `jugglerSendMouseEvent` then returns id 0, and
+there is no ack to wait for.
 
 `input-coalescing-parity.patch` queues juggler moves the way real ones are
 queued, and `BrowserChild::RecvRealMouseMoveEvent` acks each one with
@@ -237,7 +245,10 @@ The OS repeats a held key, and only the last key pressed. Juggler repeats a
 held driven key with the claimed OS's delay and interval, as keydowns with
 `repeat` set; pressing another key moves the repeat to it, and releasing the
 key stops it. A repeat the client sends for the held key is dispatched as sent
-and does not restart the browser's.
+and does not restart the browser's. A repeat that comes due while the page is
+still handling the last is skipped, as Firefox skips an OS repeat that arrives
+while the page is busy (`BrowserChild::SkipRepeatedKeyEvent`): a busy page gets
+the next repeat on the OS's schedule, never a burst of the ones it missed.
 
 | OS | Delay | Interval | Modifiers |
 |---|---|---|---|
@@ -340,7 +351,7 @@ sends the shortcut's.
 A person clicks a field before pasting into it, while Playwright's `fill()`
 focuses it from script: the page would get `focus` with no pointer or mouse
 event before it. The Python launcher clicks a text field that does not have
-focus before the fill (`camoufox/driver_defaults.py`), and so does the TypeScript
+focus before the fill (`camoucat/driver_defaults.py`), and so does the TypeScript
 launcher (`driver_defaults.ts`). The click is Playwright's own, so the mouse moves
 there and presses through the OS-path dispatch. A field that has focus is pasted
 into as it is. Fields `fill()` sets without pasting (date, color, range and the
@@ -364,9 +375,9 @@ Juggler captures with `drawSnapshot`, which never paints the caret, so hiding
 it changes no pixel. The launchers therefore default screenshots of pages they
 launched to `caret: "initial"`. Page, element and locator screenshots all get
 it. Python wraps the client's `Page.screenshot` and `ElementHandle.screenshot`
-(`camoufox/driver_defaults.py`). TypeScript fills the option in where the client
+(`camoucat/driver_defaults.py`). TypeScript fills the option in where the client
 sends the request (`attachDriverDefaults` in `driver_defaults.ts`). Each checks that
-the page belongs to a Camoufox launch, so other browsers in the same process
+the page belongs to a Camoucat launch, so other browsers in the same process
 keep Playwright's behaviour. A caller who passes `caret` gets what they ask
 for, and `caret: "hide"` writes the page's style attributes as before. A
 client that connects through `launch_server` is not a launcher, so it should
