@@ -88,22 +88,6 @@ Get 10% off Byteful Residential Bandwidth with the code: CAMOUFOX10
   </tr>
   <tr>
     <td width="25%" align="center" valign="middle">
-      <a href="https://layer3intel.com/?utm_source=github&utm_medium=sponsoring&utm_campaign=camoufox" target="_blank">
-        <img width="380" alt="layer3" src="https://github.com/user-attachments/assets/891ca706-f3a6-4583-81c9-a5e4f6fef80d"/>
-      </a>
-    </td>
-    <td valign="middle">
-      <strong><a href="https://layer3intel.com/?utm_source=github&utm_medium=sponsoring&utm_campaign=camoufox">Layer3 Intel</a> | See your proxies the way anti-bots see them</strong><br>
-      Camoucat hides your browser. Your proxy IP is the part it can't hide. Layer3 Intel is the residential proxy detection engine used to catch proxy traffic — check whether the IPs your provider sells you are clean, or already known and flagged.<br>
-      • 🔍 Live threat score for any IP<br>
-      • 🗂️ Proxy pool membership - identify IP resellers<br>
-      • 📡 70M+ residential, mobile & ISP proxy IPs tracked across 200+ providers<br>
-      • ⚡ <40ms API responses — vet IPs inline before your scraper uses them<br>
-      Check your IPs: <a href="https://layer3intel.com/?utm_source=github&utm_medium=sponsoring&utm_campaign=camoufox">https://layer3intel.com</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="25%" align="center" valign="middle">
       <a href="https://niuproxy.com/?utm_source=camoufox&utm_medium=camoufox&ref=camoufox" target="_blank">
         <img width="380" alt="NiuProxy" src="https://github.com/user-attachments/assets/85dc8020-af1b-4c5d-82a0-6024ce54903b"/>
       </a>
@@ -215,35 +199,6 @@ Camoucat is intended to be used with rotating proxies (preferably residential IP
   </tr>
   <tr>
     <td width="25%" align="center" valign="middle">
-      <a href="https://www.swiftproxy.net/?ref=daijro" target="_blank">
-        <img width="380" alt="swiftproxy" src="https://github.com/user-attachments/assets/2f351c5e-f128-4478-83ff-46a261bea221"/>
-      </a>
-    </td>
-    <td valign="middle">
-      <a href="https://www.swiftproxy.net/?ref=daijro">Swiftproxy</a> - <strong>High-Performance Residential Proxies for Scalable Data Collection</strong><br>
-      Built for developers who need <strong>reliable</strong>, anti-detection proxy infrastructure. Swiftproxy delivers stable connections, high success rates, and flexible control for large-scale scraping and automation.<br>
-      • 🌍 195+ locations with ethically sourced residential IPs<br>
-      • 🔄 <strong>Rotating</strong> & <strong>sticky</strong> sessions with precise geo-targeting<br>
-      • ⚡ Optimized for <strong>anti-ban</strong> & <strong>high success rate</strong><br>
-      • 🔌 HTTP / HTTPS / SOCKS5 support<br>
-      • 🧪 <strong>Free 500MB trial</strong> for testing<br>
-      • 💸 <strong>Special discount</strong> code for Camoucat users: <strong>PROXY90 - 10%</strong><br>
-      Best for: Web scraping, automation, multi-accounting, and large-scale data extraction
-    </td>
-  </tr>     
-  <tr>
-    <td width="25%" align="center" valign="middle">
-      <a href="https://mangoproxy.com/prod-isp-static/?utm_source=daijro&utm_medium=partner&utm_campaign=daijro_github" target="_blank">
-        <img width="380" alt="mangoproxy" src="https://github.com/user-attachments/assets/c2cd3ddf-c940-4906-be1b-5505dcdb6e06"/>
-      </a>
-    </td>
-    <td valign="middle">
-      <a href="https://mangoproxy.com/prod-isp-static/?utm_source=daijro&utm_medium=partner&utm_campaign=daijro_github">MangoProxy</a> is a Residential, ISP, Mobile and Datacenter proxy service designed for professional tasks where stability, speed, and anonymity matter.<br>
-      Use code DAIJRO for 8% OFF ISP Static Proxies
-    </td>
-  </tr>
-  <tr>
-    <td width="25%" align="center" valign="middle">
       <a href="https://proxidize.com/?utm_source=github&utm_medium=sponsorship&utm_campaign=camoufox&utm_content=daijro" target="_blank">
         <img width="380" alt="proxidize" src="https://imagedelivery.net/r4caA8hJ3Ww3j8uyC_NNCA/95a9137a-43fd-48d4-7243-983f3f4a3d00/public"/>
       </a>
@@ -309,6 +264,16 @@ Camoucat is intended to be used with rotating proxies (preferably residential IP
       <strong>🎁 Use PAY2 for 10% OFF all recharges!</strong><br>
       Also available: Rotating Residential and Mobile Proxies.<br>
       👉 <a href="https://okkproxy.com/?utm_source=camoufox&utm_medium=camoufox&ref=camoufox">Visit OkkProxy<a>
+    </td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="middle">
+      <a href="https://proxy302.com/?utm_source=camoufox_readme" target="_blank">
+        <img width="380" alt="Proxy302" src="https://proxy302.com/assets/proxy302-logo.svg"/>
+      </a>
+    </td>
+    <td valign="middle">
+      <a href="https://proxy302.com/?utm_source=camoufox_readme"><strong>Proxy302</strong></a> — Dedicated Static & Sticky Residential IPs in 195+ countries (HTTP/SOCKS5, from $0.7/GB) + <a href="https://browser302.com/leak-test/?utm_source=camoufox_readme">Cloud Stealth Browser & Leak Test</a>
     </td>
   </tr>
 </table>
